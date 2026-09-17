@@ -4,16 +4,16 @@
 #include <WiFiUdp.h>
 
 // ---------- Identifiants WiFi ----------
-#define WIFI_SSID "SamsungA51"//"AQUATEC_HD2"     
-#define WIFI_PASSWORD "helloB1907159-5"//"5210008499"
+#define WIFI_SSID "*************"     
+#define WIFI_PASSWORD "**************"
 
 // ---------- Identifiants carte ----------
 #define ESP_DEVICE_ID "esp_piscine_1"
 #define ESP_DEVICE_NAME "Piscine principale"
 
 // ---------- Identifiants Firebase ----------
-#define FIREBASE_HOST "turbidity-sensor-41063-default-rtdb.europe-west1.firebasedatabase.app"
-#define FIREBASE_AUTH "AIzaSyC5fkSJGWTSSaviJQrJGm1EMybZ-WYz8SY"
+#define FIREBASE_HOST "************"
+#define FIREBASE_AUTH "************"
 
 // ---------- Configuration NTP ----------
 WiFiUDP ntpUDP;
