@@ -1,0 +1,150 @@
+mutation CreateUser($email: String!, $name: String!, $push: Boolean) @auth(level: USER) {
+  user_insert(data: {id_expr: "auth.uid", email: $email, name: $name, pushNotificationEnabled: $push})
+}
+
+mutation UpdateUser($name: String, $push: Boolean) @auth(level: USER) {
+  user_update(key: {id_expr: "auth.uid"}, data: {name: $name, pushNotificationEnabled: $push})
+}
+
+mutation DeleteUser @auth(level: USER) {
+  user_delete(key: {id_expr: "auth.uid"})
+}
+
+query GetUser @auth(level: USER) {
+  user(key: {id_expr: "auth.uid"}) {
+    email
+    name
+    pushNotificationEnabled
+  }
+}
+
+query ListUsers @auth(level: PUBLIC, insecureReason: "Public list of users for directory") {
+  users(limit: 50) {
+    name
+  }
+}
+
+mutation CreateWaterSystem($name: String!, $type: String!, $loc: String) @auth(level: USER) {
+  waterSystem_insert(data: {name: $name, type: $type, locationDescription: $loc, owner: {id_expr: "auth.uid"}})
+}
+
+mutation UpdateWaterSystem($id: UUID!, $name: String) @auth(level: USER) {
+  waterSystem_update(id: $id, data: {name: $name})
+}
+
+mutation DeleteWaterSystem($id: UUID!) @auth(level: USER) {
+  waterSystem_delete(id: $id)
+}
+
+query GetWaterSystem($id: UUID!) @auth(level: USER) {
+  waterSystem(id: $id) {
+    name
+    type
+  }
+}
+
+query ListMyWaterSystems @auth(level: USER) {
+  waterSystems(where: {ownerId: {eq_expr: "auth.uid"}}) {
+    name
+  }
+}
+
+mutation CreateSensorReading($turbidity: Float!, $systemId: UUID!) @auth(level: USER) {
+  sensorReading_insert(data: {turbidityValue: $turbidity, timestamp_expr: "request.time", system: {id: $systemId}})
+}
+
+mutation UpdateSensorReading($id: UUID!, $turbidity: Float!) @auth(level: USER) {
+  sensorReading_update(id: $id, data: {turbidityValue: $turbidity})
+}
+
+mutation DeleteSensorReading($id: UUID!) @auth(level: USER) {
+  sensorReading_delete(id: $id)
+}
+
+query GetSensorReading($id: UUID!) @auth(level: USER) {
+  sensorReading(id: $id) {
+    turbidityValue
+    timestamp
+  }
+}
+
+query ListSensorReadings($systemId: UUID!) @auth(level: USER) {
+  sensorReadings(where: {systemId: {eq: $systemId}}) {
+    turbidityValue
+  }
+}
+
+mutation CreateFiltrationSession($startTime: Timestamp!, $status: String!, $systemId: UUID!) @auth(level: USER) {
+  filtrationSession_insert(data: {startTime: $startTime, status: $status, system: {id: $systemId}})
+}
+
+mutation UpdateFiltrationSession($id: UUID!, $status: String!) @auth(level: USER) {
+  filtrationSession_update(id: $id, data: {status: $status})
+}
+
+mutation DeleteFiltrationSession($id: UUID!) @auth(level: USER) {
+  filtrationSession_delete(id: $id)
+}
+
+query GetFiltrationSession($id: UUID!) @auth(level: USER) {
+  filtrationSession(id: $id) {
+    startTime
+    status
+  }
+}
+
+query ListFiltrationSessions($systemId: UUID!) @auth(level: USER) {
+  filtrationSessions(where: {systemId: {eq: $systemId}}) {
+    status
+  }
+}
+
+mutation CreateAlert($severity: String!, $message: String!, $systemId: UUID!) @auth(level: USER) {
+  alert_insert(data: {severity: $severity, message: $message, timestamp_expr: "request.time", system: {id: $systemId}})
+}
+
+mutation AcknowledgeAlert($id: UUID!) @auth(level: USER) {
+  alert_update(id: $id, data: {acknowledgedAt_expr: "request.time"})
+}
+
+mutation DeleteAlert($id: UUID!) @auth(level: USER) {
+  alert_delete(id: $id)
+}
+
+query GetAlert($id: UUID!) @auth(level: USER) {
+  alert(id: $id) {
+    message
+    severity
+  }
+}
+
+query ListAlerts($systemId: UUID!) @auth(level: USER) {
+  alerts(where: {systemId: {eq: $systemId}}) {
+    message
+  }
+}
+
+mutation CreateSystemConfig($turbidity: Float!, $auto: Boolean!, $systemId: UUID!) @auth(level: USER) {
+  systemConfig_insert(data: {turbidityThreshold: $turbidity, autoModeEnabled: $auto, system: {id: $systemId}})
+}
+
+mutation UpdateSystemConfig($id: UUID!, $turbidity: Float!) @auth(level: USER) {
+  systemConfig_update(id: $id, data: {turbidityThreshold: $turbidity})
+}
+
+mutation DeleteSystemConfig($id: UUID!) @auth(level: USER) {
+  systemConfig_delete(id: $id)
+}
+
+query GetSystemConfig($id: UUID!) @auth(level: USER) {
+  systemConfig(id: $id) {
+    turbidityThreshold
+    autoModeEnabled
+  }
+}
+
+query ListSystemConfigs($systemId: UUID!) @auth(level: USER) {
+  systemConfigs(where: {systemId: {eq: $systemId}}) {
+    turbidityThreshold
+  }
+}

@@ -1,0 +1,40 @@
+type User @table {
+  email: String!
+  name: String!
+  pushNotificationEnabled: Boolean
+}
+
+type WaterSystem @table {
+  name: String!
+  type: String!
+  locationDescription: String
+  owner: User!
+}
+
+type SensorReading @table {
+  turbidityValue: Float!
+  timestamp: Timestamp!
+  system: WaterSystem!
+}
+
+type FiltrationSession @table {
+  startTime: Timestamp!
+  status: String!
+  endTime: Timestamp
+  triggeredBy: String
+  system: WaterSystem!
+}
+
+type Alert @table {
+  severity: String!
+  message: String!
+  timestamp: Timestamp!
+  acknowledgedAt: Timestamp
+  system: WaterSystem!
+}
+
+type SystemConfig @table {
+  turbidityThreshold: Float!
+  autoModeEnabled: Boolean!
+  system: WaterSystem!
+}

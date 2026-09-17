@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "1083827985443",
+    "firebase_url": "https://turbidity-sensor-41063-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "turbidity-sensor-41063",
+    "storage_bucket": "turbidity-sensor-41063.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1083827985443:android:aa7ea1a71dd24f5dfca596",
+        "android_client_info": {
+          "package_name": "com.example.turbidity_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5fkSJGWTSSaviJQrJGm1EMybZ-WYz8SY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,40 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "turbidity-sensor-41063",
+          "appId": "1:1083827985443:android:aa7ea1a71dd24f5dfca596",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "turbidity-sensor-41063",
+          "configurations": {
+            "android": "1:1083827985443:android:aa7ea1a71dd24f5dfca596",
+            "ios": "1:1083827985443:ios:53f75b65dfb34499fca596",
+            "macos": "1:1083827985443:ios:53f75b65dfb34499fca596",
+            "web": "1:1083827985443:web:2e6a81bb6228d9ccfca596",
+            "windows": "1:1083827985443:web:11b946d1c5487306fca596"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      
+      "source": "functions"
+    }
+  ]
+}
