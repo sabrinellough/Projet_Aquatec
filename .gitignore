@@ -52,3 +52,8 @@ lib/firebase_options.dart
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 
+# Firmware ESP (Arduino / ESP-IDF)
+firmware/build/
+firmware/.pio/
+firmware/**/*.bin
+firmware/**/*.elf
