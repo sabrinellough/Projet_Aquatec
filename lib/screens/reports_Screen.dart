@@ -15,9 +15,7 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
-  // ============================================================
-  // VARIABLES
-  // ============================================================
+  //déclaration des variables
 
   String? selectedDeviceId;
 
@@ -27,11 +25,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   bool isLoading = true;
 
-  // Seuil de turbidité utilisé pour l'analyse graphique
-  // À adapter selon les valeurs retenues dans ton projet.
-  static const double turbidityThreshold = 5.0;
+  // Seuils de turbidité (NTU), alignés sur la logique utilisée côté
+  // capteur/ESP (voir turbidity_screen.dart / firmware) :
+  //   < 1000        -> Eau très trouble   (critique)
+  //   1000 - 1499    -> Eau légèrement trouble
+  //   1500 - 1999    -> Eau claire
+  //   >= 2000        -> Eau très claire (idéal)
+  // Ici, PLUS la valeur est haute, MEILLEURE est l'eau.
+  static const double criticalThreshold = 1000.0; // seuil d'alerte
+  static const double lightlyTurbidThreshold = 1500.0;
+  static const double clearThreshold = 2000.0;
 
+  // Seuil utilisé pour la ligne pointillée du graphique et le comptage
+  // des alertes : en dessous, l'eau est considérée trouble/critique.
+  static const double turbidityThreshold = criticalThreshold;
+
+  // ============================================================
   // INITIALISATION
+  // ============================================================
 
   @override
   void initState() {
@@ -39,7 +50,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
     _loadDevices();
   }
 
+  // ============================================================
   // CHARGER LES DEVICES DEPUIS FIRESTORE
+  // ============================================================
 
   Future<void> _loadDevices() async {
     try {
@@ -117,11 +130,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
     });
 
     try {
+      // On récupère les 200 mesures les PLUS RÉCENTES : tri décroissant
+      // + limit(300), puis on les remettra dans l'ordre chronologique
+      // (ascendant) juste après pour l'affichage du graphique.
+      const int maxRecords = 300;
+
       final QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('devices')
           .doc(deviceId)
           .collection('history')
-          .orderBy('timestamp', descending: false)
+          .orderBy('timestamp', descending: true)
+          .limit(maxRecords)
           .get();
 
       final List<TurbidityRecord> records = [];
@@ -155,7 +174,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
         final String status = data['status']?.toString() ?? 'N/A';
 
+        // --------------------------------------------------------
         // AJOUT DE LA MESURE
+        // --------------------------------------------------------
 
         records.add(
           TurbidityRecord(
@@ -170,7 +191,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
       if (!mounted) return;
 
       setState(() {
-        turbidityHistory = records;
+        // La requête Firestore a trié du plus récent au plus ancien
+        // (descending: true) pour limiter aux 200 dernières mesures.
+        // On inverse ici pour réafficher le graphique dans l'ordre
+        // chronologique normal (ancien → récent, gauche → droite).
+        turbidityHistory = records.reversed.toList();
         isLoading = false;
       });
     } catch (e) {
@@ -219,27 +244,38 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return turbidityHistory.length;
   }
 
-  // Nombre de mesures dépassant le seuil
+  // Nombre de mesures en zone critique (eau très trouble)
   int get _alertCount {
     return turbidityHistory
-        .where((record) => record.turbidity > turbidityThreshold)
+        .where((record) => record.turbidity < criticalThreshold)
         .length;
   }
 
   // ============================================================
   // ANALYSE GLOBALE
   // ============================================================
+  //
+  // Reprend exactement les mêmes paliers que la classification utilisée
+  // côté capteur : plus la valeur est haute, plus l'eau est claire.
 
   String get _globalAnalysis {
     if (turbidityHistory.isEmpty) {
       return 'Aucune donnée disponible';
     }
 
-    if (_avgTurbidity <= turbidityThreshold) {
-      return 'Turbidité normale';
-    }
+    return _statusForValue(_avgTurbidity);
+  }
 
-    return 'Turbidité élevée';
+  String _statusForValue(double value) {
+    if (value < criticalThreshold) {
+      return 'Eau très trouble';
+    } else if (value < lightlyTurbidThreshold) {
+      return 'Eau légèrement trouble';
+    } else if (value < clearThreshold) {
+      return 'Eau claire';
+    } else {
+      return 'Eau très claire';
+    }
   }
 
   // ============================================================
@@ -251,16 +287,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
       return Colors.grey;
     }
 
-    if (_avgTurbidity <= turbidityThreshold) {
+    if (_avgTurbidity < criticalThreshold) {
+      return Colors.redAccent;
+    } else if (_avgTurbidity < lightlyTurbidThreshold) {
+      return Colors.orange;
+    } else if (_avgTurbidity < clearThreshold) {
+      return Colors.lightGreen;
+    } else {
       return Colors.green;
     }
-
-    return Colors.redAccent;
   }
 
-  // ============================================================
   // FORMAT DATE
-  // ============================================================
 
   String _formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}/'
@@ -273,9 +311,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         '${date.minute.toString().padLeft(2, '0')}';
   }
 
-  // ============================================================
   // INTERFACE
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +320,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
         children: [
           // ======================================================
           // IMAGE DE FOND
-          // ======================================================
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
@@ -492,7 +527,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     child: Row(
                       children: [
                         Icon(
-                          _avgTurbidity > turbidityThreshold
+                          _avgTurbidity < criticalThreshold
                               ? Icons.warning
                               : Icons.check_circle,
                           color: _analysisColor,
@@ -697,6 +732,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   // ============================================================
   // CARTE INFORMATIVE
+  // ============================================================
 
   Widget _buildInfoCard(String label, String value, IconData icon) {
     return Container(
@@ -737,9 +773,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  // ============================================================
   // GRAPHIQUE FL_CHART
-  // ============================================================
 
   LineChartData _buildLineChartData() {
     if (turbidityHistory.isEmpty) {
@@ -748,6 +782,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     // ------------------------------------------------------------
     // Création des points à partir des données Firestore
+    // ------------------------------------------------------------
 
     final List<FlSpot> spots = turbidityHistory.asMap().entries.map((entry) {
       return FlSpot(entry.key.toDouble(), entry.value.turbidity);
@@ -1018,7 +1053,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
 // ==================================================================
 // MODÈLE DES DONNÉES DE TURBIDITÉ
-// ==================================================================
 
 class TurbidityRecord {
   final DateTime timestamp;
